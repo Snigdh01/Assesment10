@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: routesphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-routesphere_dev}
+      POSTGRES_DB: routesphere
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routesphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - routesphere-net
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - routesphere-net
+
+  ai-tracking:
+    build: ./services/ai-tracking
+    environment:
+      AI_ENABLED: ${AI_ENABLED:-true}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      AI_MODEL: ${AI_MODEL:-routesphere-copilot-v1}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    networks:
+      - routesphere-net
+
+  api:
+    build: ./apps/api
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      PYTHON_SERVICE_URL: http://ai-tracking:8000
+      DATABASE_URL: postgresql://routesphere:${POSTGRES_PASSWORD:-routesphere_dev}@postgres:5432/routesphere
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-replace-in-production-32-chars-minimum}
+      AI_ENABLED: ${AI_ENABLED:-true}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai-tracking:
+        condition: service_healthy
+    networks:
+      - routesphere-net
+
+  web:
+    build: ./apps/web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    networks:
+      - routesphere-net
+
+volumes:
+  pgdata:
+
+networks:
+  routesphere-net:
+    driver: bridge

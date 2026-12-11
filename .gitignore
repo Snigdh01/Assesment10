@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Builds
+.next/
+dist/
+build/
+coverage/
+test-results/
+playwright-report/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

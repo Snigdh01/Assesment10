@@ -1,0 +1,18 @@
+{
+  "name": "routesphere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RouteSphere — Fleet, Shipment, Dispatch & Real-Time Delivery Tracking Platform (Unified 15-Assessment Capstone)",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace @routesphere/api run dev",
+    "dev:web": "npm --workspace @routesphere/web run dev",
+    "build": "npm --workspace @routesphere/api run build && npm --workspace @routesphere/web run build",
+    "typecheck": "npm --workspace @routesphere/api run typecheck && npm --workspace @routesphere/web run typecheck",
+    "test:api": "npm --workspace @routesphere/api run test",
+    "test:web": "npm --workspace @routesphere/web run test",
+    "test:all": "npm run test:api && npm run test:web"
+  }
+}

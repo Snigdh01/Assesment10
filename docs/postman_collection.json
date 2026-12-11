@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "RouteSphere Logistics & AI API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"dispatcher@routesphere.io\",\"password\":\"Password123!\"}"
+        }
+      }
+    },
+    {
+      "name": "List Shipments",
+      "request": { "method": "GET", "url": "{{baseUrl}}/shipments" }
+    },
+    {
+      "name": "Dispatch Assign (Idempotent)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/dispatch/assign",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"shipmentId\":\"shp-1003\",\"driverId\":\"drv-3\",\"vehicleId\":\"veh-103\",\"idempotencyKey\":\"idem-postman-1\"}"
+        }
+      }
+    },
+    {
+      "name": "Ingest GPS Telemetry",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tracking/gps",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"eventId\":\"evt-pm-1\",\"shipmentId\":\"shp-1001\",\"vehicleId\":\"veh-101\",\"lat\":37.55,\"lng\":-122.30,\"speedKmh\":65,\"headingDeg\":140,\"recordedAt\":\"2026-12-12T12:00:00Z\"}"
+        }
+      }
+    },
+    {
+      "name": "AI Copilot Query",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/ai/chat",
+        "body": { "mode": "raw", "raw": "{\"message\":\"Summarize delayed shipments\"}" }
+      }
+    }
+  ]
+}
